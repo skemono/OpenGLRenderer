@@ -7,7 +7,7 @@ import glm
 import pygame
 
 class Model(object):
-	def __init__(self, filename):
+	def __init__(self, filename, texture_filename=None):
 		self.objFile = Obj(filename)
 
 		self.position = glm.vec3(0,0,0)
@@ -17,6 +17,8 @@ class Model(object):
 		self.BuildBuffers()
 
 		self.textures = []
+		if texture_filename:
+			self.AddTexture(texture_filename)
 
 	def GetModelMatrix(self):
 

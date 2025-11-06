@@ -7,32 +7,24 @@ class Camera(object):
 		self.screenHeight = height
 		
 		self.position = glm.vec3(0,0,0)
+		self.target = glm.vec3(0,0,0)
 
-		# Angulos de Euler
-		self.rotation = glm.vec3(0,0,0)
+		self.radius = 5.0
+		self.angle = 0.0
+		self.verticalAngle = 0.0
 
 		self.viewMatrix = None
+		self.projectionMatrix = None
 
 		self.CreateProjectionMatrix(60, 0.1, 1000)
 
 
 	def Update(self):
-		# M = T * R
-		# R = pitchMat * yawMat * rollMat
+		self.position.x = self.target.x + self.radius * glm.cos(self.verticalAngle) * glm.sin(self.angle)
+		self.position.y = self.target.y + self.radius * glm.sin(self.verticalAngle)
+		self.position.z = self.target.z + self.radius * glm.cos(self.verticalAngle) * glm.cos(self.angle)
 
-		identity = glm.mat4(1)
-
-		translateMat = glm.translate(identity, self.position)
-
-		pitchMat = glm.rotate(identity, glm.radians(self.rotation.x), glm.vec3(1,0,0))
-		yawMat =   glm.rotate(identity, glm.radians(self.rotation.y), glm.vec3(0,1,0))
-		rollMat =  glm.rotate(identity, glm.radians(self.rotation.z), glm.vec3(0,0,1))
-
-		rotationMat = pitchMat * yawMat * rollMat
-
-		camMat = translateMat * rotationMat
-
-		self.viewMatrix = glm.inverse(camMat)
+		self.viewMatrix = glm.lookAt(self.position, self.target, glm.vec3(0,1,0))
 
 
 	def CreateProjectionMatrix(self, fov, nearPlane, farPlane):
