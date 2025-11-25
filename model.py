@@ -94,6 +94,19 @@ class Model(object):
 
 	def AddTexture(self, filename):
 		textureSurface = pygame.image.load(filename)
+		
+		# Ensure power-of-two dimensions
+		width = textureSurface.get_width()
+		height = textureSurface.get_height()
+		
+		# Calculate nearest power of 2
+		new_width = 2 ** ((width - 1).bit_length())
+		new_height = 2 ** ((height - 1).bit_length())
+		
+		# Resize if needed
+		if width != new_width or height != new_height:
+			textureSurface = pygame.transform.scale(textureSurface, (new_width, new_height))
+		
 		textureData = pygame.image.tostring(textureSurface, "RGB", True)
 
 		texture = glGenTextures(1)

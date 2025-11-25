@@ -220,3 +220,40 @@ void main()
 }
 
 '''
+
+
+wave_shader = '''
+#version 330 core
+
+layout (location = 0) in vec3 inPosition;
+layout (location = 1) in vec2 inTexCoords;
+layout (location = 2) in vec3 inNormals;
+
+out vec2 fragTexCoords;
+out vec3 fragNormal;
+out vec4 fragPosition;
+
+uniform mat4 modelMatrix;
+uniform mat4 viewMatrix;
+uniform mat4 projectionMatrix;
+
+uniform float time;
+uniform float value;
+
+void main()
+{
+    // Ondulación múltiple para simular corrientes submarinas
+    float waveAmount = max(value * 0.5, 0.2);
+    vec3 wavePos = inPosition;
+    wavePos.x += sin(inPosition.y * 3.0 + time * 2.0) * waveAmount;
+    wavePos.z += cos(inPosition.y * 3.0 + time * 1.5) * waveAmount;
+    wavePos.y += sin(inPosition.x * 2.0 + inPosition.z * 2.0 + time) * waveAmount * 0.5;
+    
+    fragPosition = modelMatrix * vec4(wavePos, 1.0);
+    gl_Position = projectionMatrix * viewMatrix * fragPosition;
+
+    fragNormal = normalize(vec3(modelMatrix * vec4(inNormals, 0.0)));
+    fragTexCoords = inTexCoords;
+}
+
+'''

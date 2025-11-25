@@ -101,13 +101,21 @@ class Skybox(object):
 		
 		for i in range(len(textureList)):
 			texture = pygame.image.load(textureList[i])
+			
+			# Ensure all faces are square and power-of-two
+			size = max(texture.get_width(), texture.get_height())
+			# Round up to nearest power of 2
+			size = 2 ** (size - 1).bit_length()
+			
+			# Resize texture to square dimensions
+			texture = pygame.transform.scale(texture, (size, size))
 			textureData = pygame.image.tostring(texture, "RGB", False)
 			
 			glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i,
 						 0,
 						 GL_RGB,
-						 texture.get_width(),
-						 texture.get_height(),
+						 size,
+						 size,
 						 0,
 						 GL_RGB,
 						 GL_UNSIGNED_BYTE,

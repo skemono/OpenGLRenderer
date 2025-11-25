@@ -24,6 +24,38 @@ void main()
 '''
 
 
+underwater_shader = '''
+#version 330 core
+
+in vec2 fragTexCoords;
+in vec3 fragNormal;
+in vec4 fragPosition;
+
+out vec4 fragColor;
+
+uniform sampler2D tex0;
+uniform vec3 pointLight;
+uniform float ambientLight;
+uniform float time;
+
+void main()
+{
+    vec3 lightDir = normalize(pointLight - fragPosition.xyz);
+    float intensity = max(0, dot(fragNormal, lightDir)) + ambientLight;
+    
+    // Efecto de agua con ondulación de color
+    vec3 underwaterTint = vec3(0.3, 0.6, 0.9);
+    float wave = sin(fragPosition.y * 5.0 + time * 2.0) * 0.1 + 0.9;
+    
+    vec4 texColor = texture(tex0, fragTexCoords);
+    vec3 finalColor = texColor.rgb * underwaterTint * wave * intensity;
+    
+    fragColor = vec4(finalColor, texColor.a);
+}
+
+'''
+
+
 toon_shader = '''
 #version 330 core
 
@@ -214,6 +246,73 @@ void main()
 }
 
 '''
+
+
+caustics_shader = '''
+#version 330 core
+
+in vec2 fragTexCoords;
+in vec3 fragNormal;
+in vec4 fragPosition;
+
+out vec4 fragColor;
+
+uniform sampler2D tex0;
+uniform vec3 pointLight;
+uniform float ambientLight;
+uniform float time;
+
+void main()
+{
+    vec3 lightDir = normalize(pointLight - fragPosition.xyz);
+    float intensity = max(0, dot(fragNormal, lightDir)) + ambientLight;
+    
+    // Efecto de caustics (luz refractada del agua)
+    vec2 causticCoord = fragPosition.xz * 0.5 + time * 0.1;
+    float caustic1 = sin(causticCoord.x * 10.0 + time) * cos(causticCoord.y * 10.0 - time);
+    float caustic2 = sin(causticCoord.x * 8.0 - time * 1.3) * cos(causticCoord.y * 8.0 + time * 1.1);
+    float causticPattern = (caustic1 + caustic2) * 0.25 + 0.75;
+    
+    vec4 texColor = texture(tex0, fragTexCoords);
+    vec3 underwaterTint = vec3(0.4, 0.7, 1.0);
+    vec3 finalColor = texColor.rgb * underwaterTint * causticPattern * intensity;
+    
+    fragColor = vec4(finalColor, texColor.a);
+}
+
+'''
+
+
+hologram_shader = '''
+#version 330 core
+
+in vec2 fragTexCoords;
+in vec3 fragNormal;
+in vec4 fragPosition;
+
+out vec4 fragColor;
+
+uniform sampler2D tex0;
+uniform float time;
+
+void main()
+{
+    vec4 texColor = texture(tex0, fragTexCoords);
+    
+    // Efecto holográfico con líneas de escaneo
+    float scanline = sin(fragTexCoords.y * 200.0 + time * 5.0) * 0.5 + 0.5;
+    float pulse = sin(time * 3.0) * 0.3 + 0.7;
+    
+    vec3 holoColor = vec3(0.0, 1.0, 1.0) * scanline * pulse;
+    vec3 finalColor = mix(texColor.rgb, holoColor, 0.6);
+    
+    fragColor = vec4(finalColor, 0.7);
+}
+
+'''
+
+
+
 
 
 
