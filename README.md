@@ -4,6 +4,8 @@
 **Autor:** June Herrera 
 **Carnet:** 231038
 
+![Demo](gifdemostracion.gif)
+
 ## Descripción
 
 Diorama submarino interactivo con 17 modelos 3D, cámara orbital, skybox de 6 texturas y 14 shaders únicos. La escena incluye un arrecife de coral, ancla, 4 manatíes nadando con animaciones, 10 rocas esparcidas en el suelo oceánico, y un piso de arena de 50x50 unidades.
